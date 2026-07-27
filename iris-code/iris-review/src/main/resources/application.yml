@@ -1,0 +1,17 @@
+server:
+  port: 8094
+
+spring:
+  application:
+    name: iris-review
+  profiles:
+    default: dev
+  rabbitmq:
+    port: 5672
+    username: iris
+    password: changeme
+    virtual-host: /iris
+    publisher-returns: true
+    template:
+      mandatory: true
+    connection-timeout: 5s

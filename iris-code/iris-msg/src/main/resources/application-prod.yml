@@ -1,0 +1,22 @@
+spring:
+  cloud:
+    nacos:
+      server-addr: nacos:8848
+      username: nacos
+      password: changeme
+      discovery:
+        namespace: iris-prod
+        group: DEFAULT_GROUP
+        enabled: true
+        prefer-ip-address: true
+      config:
+        namespace: iris-prod
+        group: DEFAULT_GROUP
+        file-extension: yml
+  config:
+    import:
+      - optional:nacos:${spring.application.name}.yml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:iris-self.yml
+      - optional:nacos:shard-redis.yml
+      - optional:nacos:shard-spring.yml
+      - optional:nacos:shard-rabbitMQ.yml

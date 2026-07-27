@@ -1,0 +1,9 @@
+# Merge into Nacos shard-rabbitMQ.yml (or iris-review.yml / iris-agent.yml)
+# Document keys already exist; append ticket section and declare queue/binding in broker.
+
+iris:
+  rabbitmq:
+    ticket:
+      exchange: iris.topic.exchange
+      routing-key: ticket.review
+      queue: iris.ticket.review.queue

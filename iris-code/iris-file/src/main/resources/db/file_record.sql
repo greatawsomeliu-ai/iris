@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS file_record (
+    id              BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
+    file_no         VARCHAR(64)  NOT NULL COMMENT '文件业务编号',
+    original_name   VARCHAR(255) NOT NULL COMMENT '原始文件名',
+    object_key      VARCHAR(512) NOT NULL COMMENT 'MinIO 对象键',
+    bucket_name     VARCHAR(128) NOT NULL COMMENT '存储桶名称',
+    content_type    VARCHAR(128)          COMMENT 'MIME 类型',
+    file_size       BIGINT       NOT NULL COMMENT '文件大小（字节）',
+    file_suffix     VARCHAR(32)           COMMENT '文件后缀',
+    content_hash    VARCHAR(64)           COMMENT '文件内容 SHA-256（hex）',
+    storage_type    VARCHAR(32)  NOT NULL DEFAULT 'MINIO' COMMENT '存储类型',
+    uploader_id     BIGINT       NOT NULL COMMENT '上传人 ID',
+    uploader_name   VARCHAR(64)           COMMENT '上传人用户名',
+    status          TINYINT      NOT NULL DEFAULT 1 COMMENT '状态：1-正常，0-禁用',
+    is_deleted      TINYINT      NOT NULL DEFAULT 0 COMMENT '逻辑删除：0-否，1-是',
+    create_time     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    UNIQUE KEY uk_file_no (file_no),
+    KEY idx_uploader_id (uploader_id),
+    KEY idx_uploader_content_hash (uploader_id, content_hash),
+    KEY idx_object_key (object_key(191)),
+    KEY idx_create_time (create_time)
+) COMMENT='文件元数据表';

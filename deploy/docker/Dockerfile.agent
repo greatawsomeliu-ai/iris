@@ -1,0 +1,26 @@
+FROM eclipse-temurin:17-jre-jammy
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      tesseract-ocr \
+      tesseract-ocr-chi-sim \
+      tesseract-ocr-eng \
+ && rm -rf /var/lib/apt/lists/* \
+ && DATAPATH="$(dirname "$(find /usr/share/tesseract-ocr -name chi_sim.traineddata | head -n1)")" \
+ && echo "$DATAPATH" > /etc/tessdata_prefix \
+ && ln -sfn "$DATAPATH" /opt/iris-tessdata \
+ && tesseract --list-langs
+
+ENV SPRING_PROFILES_ACTIVE=prod
+ENV TZ=Asia/Shanghai
+# Spring iris.ocr.data-path points here (symlink resolved at build)
+ENV TESSDATA_PREFIX=/opt/iris-tessdata
+
+WORKDIR /app
+ARG JAR_FILE
+COPY ${JAR_FILE} /app/app.jar
+COPY docker-entrypoint-agent.sh /app/docker-entrypoint-agent.sh
+RUN chmod +x /app/docker-entrypoint-agent.sh
+
+EXPOSE 8095
+ENTRYPOINT ["/app/docker-entrypoint-agent.sh"]

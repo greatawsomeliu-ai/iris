@@ -1,0 +1,30 @@
+server:
+  port: 8098
+
+spring:
+  application:
+    name: iris-msg
+  profiles:
+    default: dev
+  rabbitmq:
+    listener:
+      simple:
+        acknowledge-mode: auto
+        prefetch: 1
+        concurrency: 1
+        max-concurrency: 2
+        default-requeue-rejected: false
+  cloud:
+    openfeign:
+      okhttp:
+        enabled: true
+      circuitbreaker:
+        enabled: false
+      client:
+        config:
+          default:
+            connectTimeout: 3000
+            readTimeout: 8000
+          iris-system:
+            connectTimeout: 2000
+            readTimeout: 5000

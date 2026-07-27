@@ -1,0 +1,40 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: iris-gateway
+  profiles:
+    default: dev
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+      default-filters:
+        - StripPrefix=1
+      routes:
+        - id: iris-auth
+          uri: lb://iris-auth
+          predicates:
+            - Path=/iris/auth/**
+        - id: iris-system
+          uri: lb://iris-system
+          predicates:
+            - Path=/iris/system/**
+        - id: iris-file
+          uri: lb://iris-file
+          predicates:
+            - Path=/iris/upload/**
+        - id: iris-document
+          uri: lb://iris-document
+          predicates:
+            - Path=/iris/document/**
+        - id: iris-review
+          uri: lb://iris-review
+          predicates:
+            - Path=/iris/review/**
+        - id: iris-agent
+          uri: lb://iris-agent
+          predicates:
+            - Path=/iris/agent/**

@@ -1,0 +1,54 @@
+# Build
+target/
+**/target/
+node_modules/
+dist/
+.turbo/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Logs & local dumps
+*.log
+*.log.*
+login.json
+
+# Scratch / extract dumps (never publish)
+scripts/boot-logs/
+scripts/seed-preview/
+scripts/_aiservice_ann/
+scripts/_bean_inspect/
+scripts/cfr-*.jar
+scripts/_fix*.py
+scripts/_recover*
+scripts/_w*.py
+_w*.py
+META-INF/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env & secrets
+.env
+.env.local
+.env.*.local
+.local-nacos.env
+!**/.env.example
+!/.local-nacos.env.example
+**/application-dev-local.yml
+**/application-local.yml
+**/application-prod-local.yml
+**/*.pem
+**/*-secret.*
+
+# Docker build artifacts (regenerate via scripts/pack-docker.ps1)
+deploy/docker/jars/*.jar
+deploy/docker/front-dist/**
+!deploy/docker/front-dist/.gitkeep
+deploy/docker/tessdata/**
+!deploy/docker/tessdata/.gitkeep
+!deploy/docker/jars/.gitkeep
+deploy/docker/nacos-prod/

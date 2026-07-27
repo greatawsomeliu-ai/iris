@@ -1,0 +1,142 @@
+# 4G 服务器请用: docker compose --profile core up -d
+# 需要文档上传时再加: docker compose --profile docs up -d
+# 全量(很吃内存): docker compose --profile all up -d
+name: iris-apps
+
+# 登录链路：略放宽，避免 verify 时被 cgroup OOM
+x-java-login: &java_login
+  restart: unless-stopped
+  networks: [iris_net]
+  mem_limit: 384m
+  memswap_limit: 384m
+  environment:
+    SPRING_PROFILES_ACTIVE: prod
+    SPRING_CLOUD_NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
+    SPRING_CLOUD_NACOS_PASSWORD: ${NACOS_PASSWORD:-nacos}
+    JAVA_OPTS: -Xms64m -Xmx220m -XX:+UseSerialGC -XX:MaxMetaspaceSize=96m -XX:MaxDirectMemorySize=32m
+
+# 文档等可后启服务：更紧
+x-java-small: &java_small
+  restart: unless-stopped
+  networks: [iris_net]
+  mem_limit: 288m
+  memswap_limit: 288m
+  environment:
+    SPRING_PROFILES_ACTIVE: prod
+    SPRING_CLOUD_NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
+    SPRING_CLOUD_NACOS_PASSWORD: ${NACOS_PASSWORD:-nacos}
+    JAVA_OPTS: -Xms48m -Xmx160m -XX:+UseSerialGC -XX:MaxMetaspaceSize=80m -XX:MaxDirectMemorySize=32m
+
+services:
+  iris-gateway:
+    <<: *java_login
+    profiles: ["core", "all"]
+    build:
+      context: .
+      dockerfile: Dockerfile.jar
+      args:
+        JAR_FILE: jars/iris-gateway.jar
+    container_name: iris-gateway
+    ports:
+      - "8090:8090"
+
+  iris-auth:
+    <<: *java_login
+    profiles: ["core", "all"]
+    build:
+      context: .
+      dockerfile: Dockerfile.jar
+      args:
+        JAR_FILE: jars/iris-auth.jar
+    container_name: iris-auth
+
+  iris-system:
+    <<: *java_login
+    profiles: ["core", "all"]
+    build:
+      context: .
+      dockerfile: Dockerfile.jar
+      args:
+        JAR_FILE: jars/iris-system.jar
+    container_name: iris-system
+
+  iris-file:
+    <<: *java_small
+    profiles: ["docs", "all"]
+    build:
+      context: .
+      dockerfile: Dockerfile.jar
+      args:
+        JAR_FILE: jars/iris-file.jar
+    container_name: iris-file
+
+  iris-document:
+    <<: *java_small
+    profiles: ["docs", "all"]
+    build:
+      context: .
+      dockerfile: Dockerfile.jar
+      args:
+        JAR_FILE: jars/iris-document.jar
+    container_name: iris-document
+
+  iris-front:
+    profiles: ["core", "all"]
+    build:
+      context: .
+      dockerfile: Dockerfile.front
+    container_name: iris-front
+    restart: unless-stopped
+    mem_limit: 64m
+    memswap_limit: 64m
+    ports:
+      - "80:80"
+    depends_on:
+      - iris-gateway
+    networks: [iris_net]
+
+  # ---- 重服务：默认不随 core 启动 ----
+  iris-review:
+    <<: *java_small
+    profiles: ["all"]
+    build:
+      context: .
+      dockerfile: Dockerfile.jar
+      args:
+        JAR_FILE: jars/iris-review.jar
+    container_name: iris-review
+
+  iris-msg:
+    <<: *java_small
+    profiles: ["all"]
+    build:
+      context: .
+      dockerfile: Dockerfile.jar
+      args:
+        JAR_FILE: jars/iris-msg.jar
+    container_name: iris-msg
+
+  iris-agent:
+    profiles: ["all"]
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+      args:
+        JAR_FILE: jars/iris-agent.jar
+    container_name: iris-agent
+    restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 512m
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_CLOUD_NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
+      SPRING_CLOUD_NACOS_PASSWORD: ${NACOS_PASSWORD:-nacos}
+      TESSDATA_PREFIX: /opt/iris-tessdata
+      IRIS_OCR_ENABLED: "false"
+      JAVA_OPTS: -Xms64m -Xmx384m -XX:+UseSerialGC -XX:MaxMetaspaceSize=128m
+    networks: [iris_net]
+
+networks:
+  iris_net:
+    external: true
+    name: ${IRIS_NET:?set IRIS_NET in .env to middleware network name}

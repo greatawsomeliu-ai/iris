@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iris.system.mapper.SysUserMapper">
+    <select id="selectByUsername" resultType="com.iris.system.domain.entity.SysUser">
+        SELECT id,
+               username,
+               password,
+               nickname,
+               avatar_file_id AS avatarFileId,
+               phone,
+               email,
+               status,
+               is_deleted AS isDeleted,
+               create_time AS createTime,
+               update_time AS updateTime
+        FROM sys_user
+        WHERE username = #{username}
+          AND is_deleted = 0
+          AND status = 1
+        LIMIT 1
+    </select>
+</mapper>

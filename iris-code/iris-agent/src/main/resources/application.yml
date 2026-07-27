@@ -1,0 +1,47 @@
+server:
+  port: 8095
+
+spring:
+  application:
+    name: iris-agent
+  profiles:
+    default: dev
+  rabbitmq:
+    port: 5672
+    username: iris
+    password: changeme
+    virtual-host: /iris
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        acknowledge-mode: auto
+        prefetch: 1
+        concurrency: 1
+        max-concurrency: 2
+        default-requeue-rejected: false
+    connection-timeout: 5s
+  cloud:
+    openfeign:
+      okhttp:
+        enabled: true
+      circuitbreaker:
+        enabled: false
+      client:
+        config:
+          default:
+            connectTimeout: 3000
+            readTimeout: 10000
+          iris-file:
+            connectTimeout: 3000
+            readTimeout: 8000
+          iris-system:
+            connectTimeout: 2000
+            readTimeout: 5000
+          iris-document:
+            connectTimeout: 3000
+            readTimeout: 10000
+          iris-review:
+            connectTimeout: 3000
+            readTimeout: 10000

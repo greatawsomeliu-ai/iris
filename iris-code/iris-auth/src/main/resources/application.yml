@@ -1,0 +1,22 @@
+server:
+  port: 8091
+
+spring:
+  application:
+    name: iris-auth
+  profiles:
+    default: dev
+  cloud:
+    openfeign:
+      okhttp:
+        enabled: true
+      circuitbreaker:
+        enabled: false
+      client:
+        config:
+          default:
+            connectTimeout: 3000
+            readTimeout: 8000
+          iris-system:
+            connectTimeout: 2000
+            readTimeout: 5000

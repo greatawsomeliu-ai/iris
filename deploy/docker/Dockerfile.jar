@@ -1,0 +1,9 @@
+FROM eclipse-temurin:17-jre-jammy
+WORKDIR /app
+ARG JAR_FILE
+COPY ${JAR_FILE} /app/app.jar
+ENV SPRING_PROFILES_ACTIVE=prod
+ENV TZ=Asia/Shanghai
+ENV JAVA_OPTS="-Xms64m -Xmx192m -XX:+UseSerialGC -XX:MaxMetaspaceSize=96m"
+EXPOSE 8080
+ENTRYPOINT ["sh","-c","exec java $JAVA_OPTS -jar /app/app.jar"]
